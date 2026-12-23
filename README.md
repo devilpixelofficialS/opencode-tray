@@ -1,0 +1,295 @@
+<div align="center">
+  <img src="assets/readme/banner.svg" alt="opencode / tray - Close to the system tray. Not to the void." width="100%">
+</div>
+
+<div align="center">
+  <a href="#quickstart">Quickstart</a> &nbsp;·&nbsp;
+  <a href="#what-is-this">What is this?</a> &nbsp;·&nbsp;
+  <a href="#how-it-works">How it works</a> &nbsp;·&nbsp;
+  <a href="#scripts">Scripts</a> &nbsp;·&nbsp;
+  <a href="#testing">Testing</a> &nbsp;·&nbsp;
+  <a href="#uninstall">Uninstall</a>
+</div>
+
+<br>
+
+<div align="center">
+  <img alt="OpenCode Desktop 2.5.1" src="https://img.shields.io/badge/OpenCode%20Desktop-2.5.1-ff5c5c?style=flat-square">
+  <img alt="Electron 44.9.1" src="https://img.shields.io/badge/Electron-44.9.1-47848F?style=flat-square">
+  <img alt="Windows 10 / 11" src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=flat-square">
+  <img alt="Node.js 20+ (tooling)" src="https://img.shields.io/badge/Node.js-20%2B%20(tooling)-339933?style=flat-square">
+  <img alt="Dependencies 0" src="https://img.shields.io/badge/Dependencies-0-brightgreen?style=flat-square">
+  <img alt="License: Private" src="https://img.shields.io/badge/License-Private%20%2F%20All%20Rights%20Reserved-8b949e?style=flat-square">
+</div>
+
+<br>
+
+A close-to-tray patch for the **[OpenCode desktop app](https://opencode.ai)** on Windows. Clicking the window's **X** hides OpenCode in the system tray instead of quitting — the process, sessions and background services keep running. The tray icon brings the window back, and **Quit OpenCode** is the real, graceful exit.
+
+Built for **Windows 11** · tested against **OpenCode Desktop 2.5.1** (Electron 44.9.1) · **zero runtime dependencies**
+
+---
+
+## What is this?
+
+`opencode-tray` is a small, self-contained Windows installer that gives the installed OpenCode desktop app a proper system-tray lifecycle. There is nothing to keep running in the background: it patches OpenCode's own `app.asar` (with a verified backup) and injects a small Electron main-process hook that loads before OpenCode's code.
+
+**Six behaviours, no external services:**
+
+- **Close to tray** — clicking **X**, pressing `Alt+F4`, closing from the taskbar, or OpenCode's own *Close Window* action hides the main window instead of quitting. The process, sessions and background services stay alive.
+- **Tray controls** — the tray icon reopens and focuses the window on left click or via **Open OpenCode**; the menu also offers **Hide OpenCode** and **Quit OpenCode**.
+- **Graceful quit** — **Quit OpenCode** calls OpenCode's normal quit path (`app.quit()`), auto-confirms the "keeps running in the background" notice, exits with code 0 and leaves no stray processes.
+- **Settings untouched** — the separate Settings window is recognised through OpenCode's preload bootstrap (`kind: "settings"`) and closes normally.
+- **Relaunch restores** — starting OpenCode again while it is hidden surfaces the existing window instead of spawning a duplicate.
+- **Reversible by design** — the original `app.asar` is backed up next to itself and SHA-256-checked; restoring puts the app back byte-for-byte.
+
+<div align="center">
+  <img src="assets/readme/lifecycle.svg" alt="Window lifecycle: visible, hidden to tray on close, reopened from the tray, or exited cleanly via Quit OpenCode" width="100%">
+</div>
+
+---
+
+## Quickstart
+
+**Requirements**
+
+- Windows 10 / 11
+- OpenCode desktop installed in the default location (`%LOCALAPPDATA%\Programs\ai.opencode.desktop`) or passed with `-InstallDir`
+- [Node.js](https://nodejs.org) 20+ on `PATH` (builds the hook during install; the patched app has no runtime dependency)
+- Windows PowerShell 5.1+ (built into Windows)
+
+No npm packages, API keys, or `.env` values are required.
+
+> **Run the installer from a separate PowerShell window**, not from a terminal inside OpenCode. Patching needs `resources\app.asar` unlocked, and quitting OpenCode also closes any in-app terminal.
+
+### Option A — OpenCode is closed
+
+```powershell
+git clone https://github.com/devilpixelofficialS/opencode-tray.git
+cd opencode-tray
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Launch
+```
+
+### Option B — OpenCode is still open
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1
+```
+
+The script waits up to 5 minutes while you quit OpenCode completely (tray → **Quit OpenCode**, or the app's normal exit), then builds the hook, backs up `app.asar`, patches, verifies and exits. Add `-Launch` to start OpenCode again as soon as the patch is verified.
+
+### Option C — Self-repairing shortcut (optional)
+
+```powershell
+# Start Menu shortcut named "OpenCode Tray"
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install-shortcut.ps1
+
+# or put it on the Desktop
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install-shortcut.ps1 -Location Desktop
+```
+
+The shortcut launches OpenCode through `scripts\launch.ps1` without a console window and automatically re-applies the tray hook if an OpenCode update replaced `app.asar`.
+
+### After install
+
+Start OpenCode normally — existing Start Menu, taskbar and desktop shortcuts all use the patched install. Then:
+
+| You do this | OpenCode does this |
+|---|---|
+| Click **X** / `Alt+F4` / taskbar close | Main window hides; tray icon stays; process keeps running |
+| Click the tray icon (or **Open OpenCode**) | Window restores, un-minimises and focuses |
+| Choose **Hide OpenCode** | Main window hides; the item disables itself while hidden |
+| Choose **Quit OpenCode** | Graceful `app.quit()`; exit code 0; no leftover processes |
+| Close the Settings window | Closes normally — it is not intercepted |
+| Launch OpenCode again while hidden | Existing process restores its hidden window |
+
+---
+
+## How it works
+
+Packaged Electron apps ignore `NODE_OPTIONS=--require`, and Electron loads `resources\app.asar` before any `resources\app` directory. The reliable route is therefore to rewrite `app.asar` itself. OpenCode's Electron fuses have embedded ASAR integrity validation disabled, so a modified archive still loads.
+
+```
+OpenCode.exe
+└─ resources\app.asar
+   ├─ package.json                        "main": "./out/main/opencode-tray-entry.mjs"
+   ├─ out\main\opencode-tray-entry.mjs    added - imports the hook, then the original main
+   ├─ out\main\opencode-tray-hook.mjs     added - tray, close and quit hook
+   └─ out\main\index.js                   original OpenCode main, untouched
+```
+
+The entry module:
+
+1. Imports `opencode-tray-hook.mjs`, which installs the tray, window tracking and quit handling **before** OpenCode's code runs.
+2. Imports the original `out\main\index.js` (path read from the existing `package.json`), so the entry stays valid across 2.5.x builds and the original main file is never edited.
+
+### What the patcher changes
+
+| Path | Change |
+|---|---|
+| `package.json` | `"main"` points to `./out/main/opencode-tray-entry.mjs` |
+| `out\main\opencode-tray-entry.mjs` | added — statically imports the hook, then the original main |
+| `out\main\opencode-tray-hook.mjs` | added — window tracking, tray, close/quit hook |
+| `out\main\index.js` and every other file | untouched; existing data is copied verbatim, so all relative offsets stay valid |
+
+### Safety and verification
+
+1. **Backup first** — `resources\app.asar.opencode-tray\original.asar` plus `manifest.json` (original SHA-256, size, version, main entry, patched SHA-256, hook SHA-256).
+2. **Offset-preserving rewrite** — the existing data section is copied verbatim and new files are appended at the end; nothing is shifted or recompressed.
+3. **Atomic replace** — written to a temp file and renamed into place only after writing completes, then re-read and verified (main entry, marker, hook checksum).
+4. **Running-process guard** — `apply`, `restore`, `install.ps1` and `uninstall.ps1` refuse to touch an install while OpenCode is running from it.
+5. **Byte-exact restore** — `uninstall.ps1` / `patch.mjs restore` returns `app.asar` to its original SHA-256 and removes the backup folder.
+
+### The hook at runtime
+
+- **Window tracking** — classifies each window by reading OpenCode's `window.electron.bootstrap` in the renderer; main windows have no `kind`, the Settings window reports `kind: "settings"`.
+- **Close interception** — a `close` event on a tracked main window is cancelled and the window is hidden while the tray exists; closes are allowed while the app is genuinely quitting.
+- **Tray** — uses OpenCode's own `resources\icons\icon.ico` from inside `app.asar` (with an embedded 32 px PNG fallback).
+- **Quit handling** — its own `before-quit` listener runs before OpenCode's and marks a real quit; during a real quit, OpenCode's "keeps running in the background" message box is answered automatically with **Quit** so exiting from a hidden window never gets stuck behind a modal.
+- **Logging** — JSON-lines log at `%APPDATA%\ai.opencode.desktop\opencode-tray.log` (trimmed at 1 MB). Set `OPENCODE_TRAY_DEBUG=1` for verbose events or `OPENCODE_TRAY_DISABLED=1` to bypass the hook.
+
+---
+
+## Scripts
+
+| Script | What it does | Parameters |
+|---|---|---|
+| `scripts\install.ps1` | Waits for OpenCode to exit, builds the hook, patches `app.asar` with backup, verifies the result. | `-InstallDir <dir>` `-WaitSeconds 300` `-Launch` `-AllowRunning` |
+| `scripts\uninstall.ps1` | Waits for OpenCode to exit, restores the original `app.asar` (checksum-verified), removes the backup. | `-InstallDir <dir>` `-WaitSeconds 300` |
+| `scripts\launch.ps1` | Launches OpenCode; if `app.asar` is unpatched and OpenCode is not running, re-applies the hook first. | `-InstallDir <dir>` `-NoRepair` |
+| `scripts\install-shortcut.ps1` | Creates an **OpenCode Tray** shortcut that launches via `launch-hidden.vbs`. | `-Location Desktop\|StartMenu` `-Name` `-InstallDir <dir>` `-OutputFolder <dir>` |
+| `scripts\launch-hidden.vbs` | Console-less launcher used by the shortcut. | — |
+| `src\asar\patch.mjs` | Low-level CLI: `apply`, `restore`, `status`. Blocks while OpenCode runs from that install. | `--install-dir <dir>` `--asar <file>` `--hook <file>` `--allow-running` `--json` `--quiet` |
+
+Check the current state (read-only):
+
+```powershell
+node .\src\asar\patch.mjs status
+```
+
+```text
+asar:         C:\Users\<you>\AppData\Local\Programs\ai.opencode.desktop\resources\app.asar
+patched:      yes
+app version:  2.5.1
+main:         tray entry (out/main/opencode-tray-entry.mjs) -> ./out/main/index.js
+backup:       C:\Users\<you>\AppData\Local\Programs\ai.opencode.desktop\resources\app.asar.opencode-tray (valid)
+```
+
+### Staying patched after OpenCode updates
+
+OpenCode's auto-updater replaces `resources\app.asar`, which removes the tray hook. Pick either:
+
+- **Re-run install** — `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1` after the update.
+- **Launch through the repair-aware launcher** — `scripts\launch.ps1`, or the **OpenCode Tray** shortcut from `scripts\install-shortcut.ps1`, detects the unpatched archive and re-applies the hook before starting OpenCode.
+
+Existing shortcuts are never modified.
+
+---
+
+## Testing
+
+The end-to-end suite works on a **disposable copy** of your installed OpenCode with isolated test data (`OPENCODE_DESKTOP_TEST_ROOT`). It never touches the live install, your real sessions or user data.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\e2e.ps1
+```
+
+```text
+[e2e 4] Closing the window (WM_CLOSE as the X button does) hides to tray
+  ok - WM_CLOSE sent to main window
+  ok - process is still running after close
+  ok - main window is hidden
+  ok - tray icon still present
+  ok - app is not quitting
+
+[e2e 9] Tray Quit exits the app gracefully
+  ok - main process exited within 25 s
+  ok - main process exit code is 0
+  ok - no test-copy OpenCode processes remain
+
+[e2e 11] Restore returns app.asar to its original checksum
+  ok - restored app.asar matches pre-patch checksum
+
+All 11 e2e steps passed.
+```
+
+**What the 11 steps verify**
+
+1. Fresh copy starts unpatched; hook builds; apply succeeds and reports patched, hook present, backup valid, original main recorded.
+2. Launch with isolated data root; tray created with tooltip `OpenCode` and menu items **Open OpenCode**, **Hide OpenCode**, **Quit OpenCode**; notice interception installed; main window tracked and classified as `main`.
+3. Real `WM_CLOSE` hides the window while the process stays alive.
+4. Tray click restores the window; **Hide OpenCode** / **Open OpenCode** work and the Hide item tracks visibility.
+5. App-initiated `window.close()` also hides to tray.
+6. Launching OpenCode a second time while hidden surfaces the existing window under the same PID.
+7. Tray Quit exits with code 0 within 25 s, no leftover test processes, notice auto-confirmed.
+8. Hook log contains the expected lifecycle events and no failures.
+9. Restore returns `app.asar` to its exact original SHA-256 and removes the backup.
+
+Useful flags: `-SkipCopy` reuses an existing test copy, `-KeepFiles` keeps it and the logs for inspection, `-WorkDir <dir>` changes the scratch folder (~900 MB free is needed for the copy). The live install is never touched.
+
+---
+
+## Uninstall
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\uninstall.ps1
+```
+
+Quit OpenCode first (or when prompted). The original `app.asar` is restored from the verified backup and the backup folder is removed. If no usable backup exists, the restore falls back to removing the hook in place. Delete the **OpenCode Tray** shortcut if you created one.
+
+---
+
+## Limitations & notes
+
+- **Tested with OpenCode Desktop 2.5.1** (Electron 44.9.1) on Windows 11. The patch is tied to the installed app files, not to your user data.
+- **Two assumptions about OpenCode** — Electron fuses keep embedded ASAR integrity validation disabled, and `app.asar` keeps its ASAR layout with main `./out/main/index.js`. If a future version changes either, `patch.mjs apply` fails verification safely; the original backup is kept and restore still works.
+- **Unsigned patch** — `OpenCode.exe` itself is never modified or re-signed; only `resources\app.asar` (plus its backup folder) changes.
+- **Quit notice** — during a real quit, OpenCode's "keeps running in the background" notice is auto-confirmed. Under this setup closing the window never quits, so the notice is not needed.
+- **Settings window** — its exclusion is verified by code path (`kind: "settings"`), but in-app menu automation could not open Settings in the test harness.
+- **No system footprint** — no global packages, scheduled tasks, registry changes or system settings; the project folder holds everything.
+
+---
+
+## Project structure
+
+```text
+opencode-tray/
+├─ assets/
+│  ├─ icons/         OpenCode tray icons (MIT, see assets\ASSETS.md)
+│  ├─ readme/        banner.svg + lifecycle.svg (generated artwork)
+│  ├─ ASSETS.md      asset licence manifest
+│  └─ credits.txt
+├─ scripts/
+│  ├─ common.ps1
+│  ├─ install.ps1
+│  ├─ install-shortcut.ps1
+│  ├─ launch.ps1
+│  ├─ launch-hidden.vbs
+│  └─ uninstall.ps1
+├─ src/
+│  ├─ asar/          asar-format.mjs, patch-engine.mjs, patch.mjs
+│  └─ hook/          opencode-tray-hook.mjs, build.mjs
+├─ tests/
+│  └─ e2e.ps1
+├─ dist/             generated hook bundle (git-ignored)
+├─ .env.example
+├─ AGENTS.md
+├─ LICENSE
+└─ README.md
+```
+
+---
+
+## Assets & credits
+
+The tray icons in `assets\icons\` are extracted from the installed OpenCode desktop package (`@opencode/desktop` 2.5.1, `package.json` `"license": "MIT"`), author OpenCode — [opencode.ai](https://opencode.ai). The banner and lifecycle artwork in `assets\readme\` are original SVGs generated for this repository.
+
+Full manifest: [`assets\ASSETS.md`](assets/ASSETS.md) · attribution: [`assets\credits.txt`](assets/credits.txt)
+
+## License
+
+Private / all rights reserved for this project's own code — see [`LICENSE`](LICENSE). Bundled OpenCode icon artwork remains MIT-licensed by its authors (see [`assets\ASSETS.md`](assets/ASSETS.md)).
+
+<div align="center">
+  <sub>Close the window, not the session.</sub>
+</div>

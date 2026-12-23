@@ -1,0 +1,17 @@
+Copyright (c) 2026 devilpixelofficialS. All rights reserved.
+
+This repository and its contents (source code, scripts, documentation and
+generated artwork) are private and proprietary. No licence is granted to use,
+copy, modify, merge, publish, distribute, sublicense or sell any part of it
+without the prior written permission of the copyright holder.
+
+Third-party assets
+------------------
+The OpenCode tray icons in assets/icons/ are extracted from the OpenCode
+desktop package (@opencode/desktop 2.5.1), Copyright OpenCode
+(https://opencode.ai), licensed under the MIT License. See assets/ASSETS.md
+and assets/credits.txt for provenance.
+
+OpenCode is a separate project by its respective authors; this repository is
+an unofficial companion utility and is not affiliated with or endorsed by the
+OpenCode project.

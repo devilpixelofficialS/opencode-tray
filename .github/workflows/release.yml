@@ -73,7 +73,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
 
           if (-not $exists) {
-            & gh release create $env:TAG --repo $env:REPO --target main --title "OpenCode Tray $env:TAG" --generate-notes
+            & gh release create $env:TAG --repo $env:REPO --target main --title "OpenCode Tray $env:TAG - Close to tray for OpenCode Desktop on Windows" --generate-notes
             if ($LASTEXITCODE -ne 0) { throw "gh release create failed ($LASTEXITCODE)." }
           }
           & gh release upload $env:TAG $zip $checksum --repo $env:REPO --clobber

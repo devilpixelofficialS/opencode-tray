@@ -8,6 +8,7 @@
   <a href="#how-it-works">How it works</a> &nbsp;·&nbsp;
   <a href="#scripts">Scripts</a> &nbsp;·&nbsp;
   <a href="#releases">Releases</a> &nbsp;·&nbsp;
+  <a href="#faq">FAQ</a> &nbsp;·&nbsp;
   <a href="#uninstall">Uninstall</a>
 </div>
 
@@ -19,7 +20,8 @@
   <img alt="Windows 10 / 11" src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=flat-square">
   <img alt="Zero npm dependencies" src="https://img.shields.io/badge/Dependencies-0-brightgreen?style=flat-square">
   <img alt="License: Public (no resale)" src="https://img.shields.io/badge/License-Public%20%28no%20resale%29-ffb84d?style=flat-square">
-  <img alt="Latest release" src="https://img.shields.io/github/v/release/devilpixelofficialS/opencode-tray?style=flat-square">
+  <a href="https://github.com/devilpixelofficialS/opencode-tray/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/devilpixelofficialS/opencode-tray?style=flat-square"></a>
+  <img alt="Total downloads" src="https://img.shields.io/github/downloads/devilpixelofficialS/opencode-tray/total?style=flat-square&color=ff5c5c">
   <img alt="GitHub stars" src="https://img.shields.io/github/stars/devilpixelofficialS/opencode-tray?style=flat-square&color=ffb84d">
 </div>
 
@@ -28,6 +30,12 @@
 A close-to-tray patch for the **[OpenCode desktop app](https://opencode.ai)** on Windows. Clicking the window's **X** hides OpenCode in the system tray instead of quitting — the process, sessions and background services keep running. The tray icon brings the window back, and **Quit OpenCode** is the real, graceful exit.
 
 Built for **Windows 11** · tested against **OpenCode Desktop 2.5.1** (Electron 44.9.1) · **zero runtime dependencies**
+
+<div align="center">
+  <a href="https://github.com/devilpixelofficialS/opencode-tray/releases/latest"><b>Download the latest release</b></a> &nbsp;·&nbsp;
+  <a href="#quickstart">Quickstart</a> &nbsp;·&nbsp;
+  <a href="#faq">FAQ</a>
+</div>
 
 <div align="center">
   <sub>Maintained by <a href="https://github.com/devilpixelofficialS">devilpixelofficialS</a> · Unofficial companion to OpenCode</sub>
@@ -225,6 +233,50 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\package-release.ps
 ```
 
 The package is written to `assets\exports\`. Pushing a `v*` tag (for example `v1.0.1`) also builds and attaches these assets automatically through [`.github/workflows/release.yml`](https://github.com/devilpixelofficialS/opencode-tray/blob/main/.github/workflows/release.yml); [`.github/workflows/ci.yml`](https://github.com/devilpixelofficialS/opencode-tray/blob/main/.github/workflows/ci.yml) checks syntax, hook build and packaging on every push.
+
+---
+
+## FAQ
+
+### How do I minimize OpenCode to the system tray on Windows?
+
+Install OpenCode Tray, then click the window's **X** (or press `Alt+F4`, close it from the taskbar, or use OpenCode's **Close Window** action). Instead of quitting, OpenCode hides to the system tray. Left-click the tray icon or choose **Open OpenCode** to bring the window back.
+
+### Why does OpenCode close when I click X?
+
+The stock OpenCode desktop app quits when its main window closes. OpenCode Tray adds a small hook to the installed app that intercepts the main window's close event and hides it instead, while the process, sessions and background services keep running.
+
+### Does OpenCode keep running in the background when the window is hidden?
+
+Yes. Hiding to the tray does not stop the app — your sessions and background work continue. Only **Quit OpenCode** (or the normal exit during a real quit) calls OpenCode's `app.quit()` path and exits cleanly.
+
+### Does OpenCode Tray work with OpenCode Desktop 2.5.1?
+
+Yes. It is tested against **OpenCode Desktop 2.5.1** (Electron 44.9.1) on **Windows 11**, and requires Windows 10 or 11. It is Windows-only and does not support macOS or Linux.
+
+### Will OpenCode Tray survive OpenCode updates?
+
+OpenCode's auto-updater replaces `resources\app.asar`, which removes the tray hook. After an update, re-run `scripts\install.ps1`, or start OpenCode through `scripts\launch.ps1` / the **OpenCode Tray** shortcut, which re-applies the hook automatically.
+
+### Does OpenCode Tray modify my sessions or user data?
+
+No. It only patches `resources\app.asar` (the main window entry) and keeps a SHA-256-verified backup at `resources\app.asar.opencode-tray\`. Your sessions, settings and user data are untouched. Uninstalling restores the original `app.asar` byte-for-byte.
+
+### Does the Settings window also hide to the tray?
+
+No. Only the main window is intercepted. The separate Settings window is recognised through OpenCode's preload bootstrap (`kind: "settings"`) and closes normally.
+
+### Do I need administrator rights or Node.js?
+
+A standard per-user OpenCode install in `%LOCALAPPDATA%\Programs\ai.opencode.desktop` does not need administrator rights. [Node.js](https://nodejs.org) 20+ must be on `PATH` during installation to build the hook; the patched app has no runtime dependency, and no npm packages or API keys are needed.
+
+### How do I uninstall OpenCode Tray and restore OpenCode?
+
+Quit OpenCode, then run `scripts\uninstall.ps1`. It restores the original `app.asar` from the verified backup and removes the backup folder. Delete the **OpenCode Tray** shortcut if you created one.
+
+### Is OpenCode Tray an official OpenCode feature?
+
+No. It is an unofficial companion utility and is not affiliated with or endorsed by the OpenCode project. OpenCode is a separate project by its respective authors.
 
 ---
 

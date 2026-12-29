@@ -5,15 +5,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.0.1] - 2026-12-29
+
+### Added
+
+- README FAQ covering common questions about minimizing OpenCode to the system
+  tray on Windows, background behaviour, updates, uninstall and requirements.
+- Prominent download link and total-downloads badge on the README.
+- Banner artwork kept as the README header and included in release packages.
+- More descriptive release titles.
 
 ### Changed
 
 - Repository slimmed down to the files required to install, run and package
-  OpenCode Tray. Removed agent guides and project skill scaffold, tests, unused
-  scaffold styles, README lifecycle diagram and extra icon copies; release
-  packaging now ships only the runtime scripts, hook sources, prebuilt hook,
-  fallback icon, README banner, README, LICENSE and CHANGELOG.
+  OpenCode Tray. Release packaging now ships only the runtime scripts, hook
+  sources, prebuilt hook, fallback icon, README banner, README, LICENSE and
+  CHANGELOG (18 files), with no agent guides, tests or scaffold files.
 
 ### Removed
 
@@ -55,5 +62,5 @@ First public release of OpenCode Tray.
 - Release packaging (`scripts\package-release.ps1`) and GitHub workflows for
   CI and tag-triggered releases.
 
-[Unreleased]: https://github.com/devilpixelofficialS/opencode-tray/compare/v1.0.0...HEAD
+[1.0.1]: https://github.com/devilpixelofficialS/opencode-tray/releases/tag/v1.0.1
 [1.0.0]: https://github.com/devilpixelofficialS/opencode-tray/releases/tag/v1.0.0

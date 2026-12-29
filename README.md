@@ -1,18 +1,4 @@
-<div align="center">
-  <img src="assets/readme/banner.svg" alt="opencode / tray - Close to the system tray. Not to the void." width="100%">
-</div>
-
-<div align="center">
-  <a href="#quickstart">Quickstart</a> &nbsp;·&nbsp;
-  <a href="#what-is-this">What is this?</a> &nbsp;·&nbsp;
-  <a href="#how-it-works">How it works</a> &nbsp;·&nbsp;
-  <a href="#scripts">Scripts</a> &nbsp;·&nbsp;
-  <a href="#releases">Releases</a> &nbsp;·&nbsp;
-  <a href="#testing">Testing</a> &nbsp;·&nbsp;
-  <a href="#uninstall">Uninstall</a>
-</div>
-
-<br>
+# opencode-tray
 
 <div align="center">
   <img alt="OpenCode Desktop 2.5.1" src="https://img.shields.io/badge/OpenCode%20Desktop-2.5.1-ff5c5c?style=flat-square">
@@ -22,6 +8,15 @@
   <img alt="License: Public (no resale)" src="https://img.shields.io/badge/License-Public%20%28no%20resale%29-ffb84d?style=flat-square">
   <img alt="Latest release" src="https://img.shields.io/github/v/release/devilpixelofficialS/opencode-tray?style=flat-square">
   <img alt="GitHub stars" src="https://img.shields.io/github/stars/devilpixelofficialS/opencode-tray?style=flat-square&color=ffb84d">
+</div>
+
+<div align="center">
+  <a href="#quickstart">Quickstart</a> &nbsp;·&nbsp;
+  <a href="#what-is-this">What is this?</a> &nbsp;·&nbsp;
+  <a href="#how-it-works">How it works</a> &nbsp;·&nbsp;
+  <a href="#scripts">Scripts</a> &nbsp;·&nbsp;
+  <a href="#releases">Releases</a> &nbsp;·&nbsp;
+  <a href="#uninstall">Uninstall</a>
 </div>
 
 <br>
@@ -48,10 +43,6 @@ Built for **Windows 11** · tested against **OpenCode Desktop 2.5.1** (Electron 
 - **Settings untouched** — the separate Settings window is recognised through OpenCode's preload bootstrap (`kind: "settings"`) and closes normally.
 - **Relaunch restores** — starting OpenCode again while it is hidden surfaces the existing window instead of spawning a duplicate.
 - **Reversible by design** — the original `app.asar` is backed up next to itself and SHA-256-checked; restoring puts the app back byte-for-byte.
-
-<div align="center">
-  <img src="assets/readme/lifecycle.svg" alt="Window lifecycle: visible, hidden to tray on close, reopened from the tray, or exited cleanly via Quit OpenCode" width="100%">
-</div>
 
 ---
 
@@ -214,7 +205,7 @@ Tagged versions are published on the **[Releases](https://github.com/devilpixelo
 
 | Asset | What it is |
 |---|---|
-| `opencode-tray-v1.0.0.zip` | Complete package: installer scripts, prebuilt tray hook, asar tooling, sources, assets, docs and tests |
+| `opencode-tray-v<version>.zip` | Complete package: installer, repair, uninstall and shortcut scripts, prebuilt tray hook, asar tooling, sources, fallback icon and docs |
 | `SHA256SUMS.txt` | SHA-256 checksum for verifying the downloaded package |
 
 ```powershell
@@ -229,50 +220,7 @@ Release notes and per-version changes live in [`CHANGELOG.md`](CHANGELOG.md). To
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\package-release.ps1 -Version 1.0.0
 ```
 
-The package is written to `assets\exports\`. Pushing a `v*` tag (for example `v1.0.0`) also builds and attaches these assets automatically through [`.github\workflows\release.yml`](.github/workflows/release.yml); [`.github\workflows\ci.yml`](.github/workflows/ci.yml) checks syntax, hook build and packaging on every push.
-
----
-
-## Testing
-
-The end-to-end suite works on a **disposable copy** of your installed OpenCode with isolated test data (`OPENCODE_DESKTOP_TEST_ROOT`). It never touches the live install, your real sessions or user data.
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\e2e.ps1
-```
-
-```text
-[e2e 4] Closing the window (WM_CLOSE as the X button does) hides to tray
-  ok - WM_CLOSE sent to main window
-  ok - process is still running after close
-  ok - main window is hidden
-  ok - tray icon still present
-  ok - app is not quitting
-
-[e2e 9] Tray Quit exits the app gracefully
-  ok - main process exited within 25 s
-  ok - main process exit code is 0
-  ok - no test-copy OpenCode processes remain
-
-[e2e 11] Restore returns app.asar to its original checksum
-  ok - restored app.asar matches pre-patch checksum
-
-All 11 e2e steps passed.
-```
-
-**What the 11 steps verify**
-
-1. Fresh copy starts unpatched; hook builds; apply succeeds and reports patched, hook present, backup valid, original main recorded.
-2. Launch with isolated data root; tray created with tooltip `OpenCode` and menu items **Open OpenCode**, **Hide OpenCode**, **Quit OpenCode**; notice interception installed; main window tracked and classified as `main`.
-3. Real `WM_CLOSE` hides the window while the process stays alive.
-4. Tray click restores the window; **Hide OpenCode** / **Open OpenCode** work and the Hide item tracks visibility.
-5. App-initiated `window.close()` also hides to tray.
-6. Launching OpenCode a second time while hidden surfaces the existing window under the same PID.
-7. Tray Quit exits with code 0 within 25 s, no leftover test processes, notice auto-confirmed.
-8. Hook log contains the expected lifecycle events and no failures.
-9. Restore returns `app.asar` to its exact original SHA-256 and removes the backup.
-
-Useful flags: `-SkipCopy` reuses an existing test copy, `-KeepFiles` keeps it and the logs for inspection, `-WorkDir <dir>` changes the scratch folder (~900 MB free is needed for the copy). The live install is never touched.
+The package is written to `assets\exports\`. Pushing a `v*` tag (for example `v1.0.1`) also builds and attaches these assets automatically through [`.github/workflows/release.yml`](https://github.com/devilpixelofficialS/opencode-tray/blob/main/.github/workflows/release.yml); [`.github/workflows/ci.yml`](https://github.com/devilpixelofficialS/opencode-tray/blob/main/.github/workflows/ci.yml) checks syntax, hook build and packaging on every push.
 
 ---
 
@@ -292,7 +240,7 @@ Quit OpenCode first (or when prompted). The original `app.asar` is restored from
 - **Two assumptions about OpenCode** — Electron fuses keep embedded ASAR integrity validation disabled, and `app.asar` keeps its ASAR layout with main `./out/main/index.js`. If a future version changes either, `patch.mjs apply` fails verification safely; the original backup is kept and restore still works.
 - **Unsigned patch** — `OpenCode.exe` itself is never modified or re-signed; only `resources\app.asar` (plus its backup folder) changes.
 - **Quit notice** — during a real quit, OpenCode's "keeps running in the background" notice is auto-confirmed. Under this setup closing the window never quits, so the notice is not needed.
-- **Settings window** — its exclusion is verified by code path (`kind: "settings"`), but in-app menu automation could not open Settings in the test harness.
+- **Settings window** — its exclusion is verified by code path (`kind: "settings"`); it was not automated in the original test harness.
 - **No system footprint** — no global packages, scheduled tasks, registry changes or system settings; the project folder holds everything.
 
 ---
@@ -303,11 +251,7 @@ Quit OpenCode first (or when prompted). The original `app.asar` is restored from
 opencode-tray/
 ├─ .github/workflows/    ci.yml, release.yml
 ├─ assets/
-│  ├─ icons/         OpenCode tray icons (MIT, see assets\ASSETS.md)
-│  ├─ readme/        banner.svg + lifecycle.svg (generated artwork)
-│  ├─ exports/       local release packages (git-ignored)
-│  ├─ ASSETS.md      asset licence manifest
-│  └─ credits.txt
+│  └─ icons/             opencode-tray-32.png (fallback tray icon inlined at build)
 ├─ scripts/
 │  ├─ common.ps1
 │  ├─ install.ps1
@@ -317,13 +261,9 @@ opencode-tray/
 │  ├─ package-release.ps1
 │  └─ uninstall.ps1
 ├─ src/
-│  ├─ asar/          asar-format.mjs, patch-engine.mjs, patch.mjs
-│  └─ hook/          opencode-tray-hook.mjs, build.mjs
-├─ tests/
-│  └─ e2e.ps1
-├─ dist/             generated hook bundle (git-ignored)
-├─ .env.example
-├─ AGENTS.md
+│  ├─ asar/              asar-format.mjs, patch-engine.mjs, patch.mjs
+│  └─ hook/              opencode-tray-hook.mjs, build.mjs
+├─ dist/                 generated hook bundle (git-ignored)
 ├─ CHANGELOG.md
 ├─ LICENSE
 └─ README.md
@@ -333,13 +273,11 @@ opencode-tray/
 
 ## Assets & credits
 
-The tray icons in `assets\icons\` are extracted from the installed OpenCode desktop package (`@opencode/desktop` 2.5.1, `package.json` `"license": "MIT"`), author OpenCode — [opencode.ai](https://opencode.ai). The banner and lifecycle artwork in `assets\readme\` are original SVGs generated for this repository (see [`LICENSE`](LICENSE)).
-
-Full manifest: [`assets\ASSETS.md`](assets/ASSETS.md) · attribution: [`assets\credits.txt`](assets/credits.txt)
+The fallback tray icon `assets\icons\opencode-tray-32.png` is extracted from the installed OpenCode desktop package (`@opencode/desktop` 2.5.1, `package.json` `"license": "MIT"`), author OpenCode — [opencode.ai](https://opencode.ai).
 
 ## License
 
-[OpenCode Tray Public License (no resale)](LICENSE) © [devilpixelofficialS](https://github.com/devilpixelofficialS) — free to use, modify and share, but not to sell. Bundled OpenCode icon artwork remains MIT-licensed by its authors (see [`assets\ASSETS.md`](assets/ASSETS.md)). OpenCode is a separate project; this is an unofficial companion utility.
+[OpenCode Tray Public License (no resale)](LICENSE) © [devilpixelofficialS](https://github.com/devilpixelofficialS) — free to use, modify and share, but not to sell. Bundled OpenCode icon artwork remains MIT-licensed by its authors. OpenCode is a separate project; this is an unofficial companion utility.
 
 <div align="center">
   <sub>Close the window, not the session.</sub>

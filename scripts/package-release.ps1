@@ -8,9 +8,10 @@ Builds the tray hook, stages a clean copy of everything needed to install and
 run OpenCode Tray, zips it as opencode-tray-v<Version>.zip (with a top-level
 opencode-tray-<Version>/ folder), and writes SHA256SUMS.txt next to the zip.
 
-The package contains the installer scripts, the prebuilt tray hook, the asar
-tooling, assets, tests, README, LICENSE, CHANGELOG and .env.example. It does
-not contain .git, AGENTS.md, .agents, assets/exports or other dev-only files.
+The package contains only what is needed to install and run OpenCode Tray:
+the installer/lifecycle scripts, prebuilt tray hook, asar tooling, hook
+sources, fallback tray icon, README, LICENSE and CHANGELOG. It does not
+contain git metadata, CI workflows, local exports or other dev-only files.
 
 .PARAMETER Version
 Release version (semver, without a leading "v"), e.g. 1.0.0.
@@ -77,33 +78,23 @@ try {
   if (Test-Path -LiteralPath $stageDir) { Remove-Item -LiteralPath $stageDir -Recurse -Force }
   New-Item -ItemType Directory -Path $stageDir -Force | Out-Null
 
-  # Top-level documentation and configuration
-  foreach ($file in @('README.md', 'LICENSE', 'CHANGELOG.md', '.env.example')) {
+  # Top-level documentation
+  foreach ($file in @('README.md', 'LICENSE', 'CHANGELOG.md')) {
     Copy-ReleaseItem -RelativePath $file
   }
 
   # Scripts
   Copy-ReleaseTree -RelativeDir 'scripts' -Include @('*.ps1', '*.vbs')
 
-  # Node sources (asar tooling + hook source; src\styles is an unused scaffold)
+  # Node sources (asar tooling + hook source)
   Copy-ReleaseTree -RelativeDir 'src\asar' -Include @('*.mjs')
   Copy-ReleaseTree -RelativeDir 'src\hook' -Include @('*.mjs')
 
   # Prebuilt hook bundle (built above)
   Copy-ReleaseItem -RelativePath 'dist\opencode-tray-hook.mjs'
 
-  # Assets: icons, README artwork, manifests
-  Copy-ReleaseTree -RelativeDir 'assets\icons' -Include @('*.ico', '*.png')
-  Copy-ReleaseTree -RelativeDir 'assets\readme' -Include @('*.svg')
-  foreach ($file in @('assets\ASSETS.md', 'assets\credits.txt')) {
-    Copy-ReleaseItem -RelativePath $file
-  }
-
-  # Tests
-  Copy-ReleaseTree -RelativeDir 'tests' -Include @('*.ps1')
-
-  # GitHub workflows (referenced from the README)
-  Copy-ReleaseTree -RelativeDir '.github\workflows' -Include @('*.yml')
+  # Fallback tray icon used by src/hook/build.mjs
+  Copy-ReleaseItem -RelativePath 'assets\icons\opencode-tray-32.png'
 
   if (Test-Path -LiteralPath $zipPath) { Remove-Item -LiteralPath $zipPath -Force }
   Add-Type -AssemblyName System.IO.Compression

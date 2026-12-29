@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Repository slimmed down to the files required to install, run and package
+  OpenCode Tray. Removed agent guides and project skill scaffold, tests, unused
+  scaffold styles, README artwork and extra icon copies; release packaging now
+  ships only the runtime scripts, hook sources, prebuilt hook, fallback icon,
+  README, LICENSE and CHANGELOG.
+
+### Removed
+
+- `AGENTS.md`, `.agents/`, `tests/`, `src/styles/`, `assets/readme/`,
+  `assets/ASSETS.md`, `assets/credits.txt`, unused icon copies, `.env.example`
+  and `.gitattributes`.
+
 ## [1.0.0] - 2026-12-29
 
 First public release of OpenCode Tray.
@@ -36,11 +52,8 @@ First public release of OpenCode Tray.
   - `scripts\launch.ps1` - re-applies the hook after OpenCode updates.
   - `scripts\install-shortcut.ps1` - optional self-repairing **OpenCode Tray**
     shortcut (Start Menu or Desktop) using `scripts\launch-hidden.vbs`.
-- End-to-end test suite (`tests\e2e.ps1`) on a disposable copy of the
-  installed app with isolated data: 11 steps covering hide, tray controls,
-  app close, relaunch, graceful quit, logs and checksum-matched restore.
 - Release packaging (`scripts\package-release.ps1`) and GitHub workflows for
   CI and tag-triggered releases.
-- Documentation with README banner and window-lifecycle artwork.
 
+[Unreleased]: https://github.com/devilpixelofficialS/opencode-tray/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/devilpixelofficialS/opencode-tray/releases/tag/v1.0.0

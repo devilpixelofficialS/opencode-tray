@@ -1,9 +1,0 @@
-# Asset credits - opencode-tray
-# One line per attribution-required asset. Keep even when attribution is optional.
-# Format: date | file | author | source | licence
-
-2026-12-23 | assets/icons/opencode-tray.ico | OpenCode | https://opencode.ai (extracted from installed @opencode/desktop 2.5.1 resources/app.asar, resources/icons/icon.ico) | MIT
-2026-12-23 | assets/icons/opencode-tray-32.png | OpenCode | https://opencode.ai (extracted from installed @opencode/desktop 2.5.1 resources/app.asar, resources/icons/32x32.png) | MIT
-2026-12-23 | assets/icons/opencode-tray-128.png | OpenCode | https://opencode.ai (extracted from installed @opencode/desktop 2.5.1 resources/app.asar, resources/icons/128x128.png) | MIT
-2026-12-23 | assets/readme/banner.svg | devilpixelofficialS | Original generated artwork for this project | OpenCode Tray Public License (no resale)
-2026-12-23 | assets/readme/lifecycle.svg | devilpixelofficialS | Original generated artwork for this project | OpenCode Tray Public License (no resale)

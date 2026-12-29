@@ -42,7 +42,7 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          Get-ChildItem -Path scripts, tests -Recurse -Include *.ps1 | ForEach-Object {
+          Get-ChildItem -Path scripts -Recurse -Include *.ps1 | ForEach-Object {
             $tokens = $null
             $errors = $null
             [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errors)

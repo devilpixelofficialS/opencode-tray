@@ -78,7 +78,7 @@ opencode-tray/
 ├─ AGENTS.md
 ├─ README.md
 ├─ CHANGELOG.md
-├─ LICENSE                MIT (own code + generated artwork); icons MIT
+├─ LICENSE                Public, no resale (own code + artwork); icons MIT
 ├─ .env.example
 ├─ .gitattributes
 ├─ .gitignore

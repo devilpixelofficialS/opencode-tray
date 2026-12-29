@@ -19,7 +19,7 @@
   <img alt="Electron 44.9.1" src="https://img.shields.io/badge/Electron-44.9.1-47848F?style=flat-square">
   <img alt="Windows 10 / 11" src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=flat-square">
   <img alt="Zero npm dependencies" src="https://img.shields.io/badge/Dependencies-0-brightgreen?style=flat-square">
-  <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-3DA639?style=flat-square">
+  <img alt="License: Public (no resale)" src="https://img.shields.io/badge/License-Public%20%28no%20resale%29-ffb84d?style=flat-square">
   <img alt="Latest release" src="https://img.shields.io/github/v/release/devilpixelofficialS/opencode-tray?style=flat-square&color=ff5c5c">
   <img alt="GitHub stars" src="https://img.shields.io/github/stars/devilpixelofficialS/opencode-tray?style=flat-square&color=ffb84d">
 </div>
@@ -333,13 +333,13 @@ opencode-tray/
 
 ## Assets & credits
 
-The tray icons in `assets\icons\` are extracted from the installed OpenCode desktop package (`@opencode/desktop` 2.5.1, `package.json` `"license": "MIT"`), author OpenCode — [opencode.ai](https://opencode.ai). The banner and lifecycle artwork in `assets\readme\` are original SVGs generated for this repository under the MIT licence.
+The tray icons in `assets\icons\` are extracted from the installed OpenCode desktop package (`@opencode/desktop` 2.5.1, `package.json` `"license": "MIT"`), author OpenCode — [opencode.ai](https://opencode.ai). The banner and lifecycle artwork in `assets\readme\` are original SVGs generated for this repository (see [`LICENSE`](LICENSE)).
 
 Full manifest: [`assets\ASSETS.md`](assets/ASSETS.md) · attribution: [`assets\credits.txt`](assets/credits.txt)
 
 ## License
 
-[MIT](LICENSE) © [devilpixelofficialS](https://github.com/devilpixelofficialS). Bundled OpenCode icon artwork remains MIT-licensed by its authors (see [`assets\ASSETS.md`](assets/ASSETS.md)). OpenCode is a separate project; this is an unofficial companion utility.
+[OpenCode Tray Public License (no resale)](LICENSE) © [devilpixelofficialS](https://github.com/devilpixelofficialS) — free to use, modify and share, but not to sell. Bundled OpenCode icon artwork remains MIT-licensed by its authors (see [`assets\ASSETS.md`](assets/ASSETS.md)). OpenCode is a separate project; this is an unofficial companion utility.
 
 <div align="center">
   <sub>Close the window, not the session.</sub>

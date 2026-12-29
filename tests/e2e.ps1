@@ -162,13 +162,16 @@ try {
   & $node $buildScript
   Assert-Equal $LASTEXITCODE 0 'hook build exit code'
   $before = Get-OpenCodeTrayStatus -NodePath $node -PatchScript $patchScript -InstallDir $installRoot
-  if (-not $SkipCopy) { Assert-True (-not $before.patched) 'fresh test copy starts unpatched' }
   if ($before.patched) {
-    $manifest = Get-Content -LiteralPath (Join-Path $before.backupDir 'manifest.json') -Raw | ConvertFrom-Json
-    $expectedOriginalSha = $manifest.originalSha256
-  } else {
-    $expectedOriginalSha = $before.sha256
+    # The source install may already be patched (normal for end users). Restore
+    # only the disposable copy so the test always starts from a clean archive.
+    Write-Host '  note: source install is patched; restoring the test copy first'
+    & $node $patchScript restore --install-dir $installRoot --quiet
+    Assert-Equal $LASTEXITCODE 0 'restore of test copy exit code'
+    $before = Get-OpenCodeTrayStatus -NodePath $node -PatchScript $patchScript -InstallDir $installRoot
   }
+  Assert-True (-not $before.patched) 'fresh test copy starts unpatched'
+  $expectedOriginalSha = $before.sha256
   & $node $patchScript apply --install-dir $installRoot --quiet
   Assert-Equal $LASTEXITCODE 0 'patch apply exit code'
   $patched = Get-OpenCodeTrayStatus -NodePath $node -PatchScript $patchScript -InstallDir $installRoot

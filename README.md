@@ -7,6 +7,7 @@
   <a href="#what-is-this">What is this?</a> &nbsp;·&nbsp;
   <a href="#how-it-works">How it works</a> &nbsp;·&nbsp;
   <a href="#scripts">Scripts</a> &nbsp;·&nbsp;
+  <a href="#releases">Releases</a> &nbsp;·&nbsp;
   <a href="#testing">Testing</a> &nbsp;·&nbsp;
   <a href="#uninstall">Uninstall</a>
 </div>
@@ -17,9 +18,10 @@
   <img alt="OpenCode Desktop 2.5.1" src="https://img.shields.io/badge/OpenCode%20Desktop-2.5.1-ff5c5c?style=flat-square">
   <img alt="Electron 44.9.1" src="https://img.shields.io/badge/Electron-44.9.1-47848F?style=flat-square">
   <img alt="Windows 10 / 11" src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=flat-square">
-  <img alt="Node.js 20+ (tooling)" src="https://img.shields.io/badge/Node.js-20%2B%20(tooling)-339933?style=flat-square">
-  <img alt="Dependencies 0" src="https://img.shields.io/badge/Dependencies-0-brightgreen?style=flat-square">
-  <img alt="License: Private" src="https://img.shields.io/badge/License-Private%20%2F%20All%20Rights%20Reserved-8b949e?style=flat-square">
+  <img alt="Zero npm dependencies" src="https://img.shields.io/badge/Dependencies-0-brightgreen?style=flat-square">
+  <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-3DA639?style=flat-square">
+  <img alt="Latest release" src="https://img.shields.io/github/v/release/devilpixelofficialS/opencode-tray?style=flat-square&color=ff5c5c">
+  <img alt="GitHub stars" src="https://img.shields.io/github/stars/devilpixelofficialS/opencode-tray?style=flat-square&color=ffb84d">
 </div>
 
 <br>
@@ -27,6 +29,10 @@
 A close-to-tray patch for the **[OpenCode desktop app](https://opencode.ai)** on Windows. Clicking the window's **X** hides OpenCode in the system tray instead of quitting — the process, sessions and background services keep running. The tray icon brings the window back, and **Quit OpenCode** is the real, graceful exit.
 
 Built for **Windows 11** · tested against **OpenCode Desktop 2.5.1** (Electron 44.9.1) · **zero runtime dependencies**
+
+<div align="center">
+  <sub>Maintained by <a href="https://github.com/devilpixelofficialS">devilpixelofficialS</a> · Unofficial companion to OpenCode</sub>
+</div>
 
 ---
 
@@ -62,7 +68,22 @@ No npm packages, API keys, or `.env` values are required.
 
 > **Run the installer from a separate PowerShell window**, not from a terminal inside OpenCode. Patching needs `resources\app.asar` unlocked, and quitting OpenCode also closes any in-app terminal.
 
-### Option A — OpenCode is closed
+### Option A — Download the release (no git needed)
+
+Grab the latest package from **[Releases](https://github.com/devilpixelofficialS/opencode-tray/releases/latest)**: `opencode-tray-v1.0.0.zip` (complete tool) and `SHA256SUMS.txt` (checksum). Then:
+
+```powershell
+# Optional: verify the download against SHA256SUMS.txt first
+$expected = (Get-Content .\SHA256SUMS.txt) -split '\s+' | Select-Object -First 1
+(Get-FileHash .\opencode-tray-v1.0.0.zip -Algorithm SHA256).Hash.ToLowerInvariant() -eq $expected
+# True
+
+Expand-Archive .\opencode-tray-v1.0.0.zip -DestinationPath .
+cd .\opencode-tray-1.0.0
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Launch
+```
+
+### Option B — Clone and install
 
 ```powershell
 git clone https://github.com/devilpixelofficialS/opencode-tray.git
@@ -70,15 +91,15 @@ cd opencode-tray
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Launch
 ```
 
-### Option B — OpenCode is still open
+### Option C — OpenCode is still open
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1
 ```
 
-The script waits up to 5 minutes while you quit OpenCode completely (tray → **Quit OpenCode**, or the app's normal exit), then builds the hook, backs up `app.asar`, patches, verifies and exits. Add `-Launch` to start OpenCode again as soon as the patch is verified.
+Works from either the release folder or a clone. The script waits up to 5 minutes while you quit OpenCode completely (tray → **Quit OpenCode**, or the app's normal exit), then builds the hook, backs up `app.asar`, patches, verifies and exits. Add `-Launch` to start OpenCode again as soon as the patch is verified.
 
-### Option C — Self-repairing shortcut (optional)
+### Option D — Self-repairing shortcut (optional)
 
 ```powershell
 # Start Menu shortcut named "OpenCode Tray"
@@ -159,6 +180,7 @@ The entry module:
 | `scripts\launch.ps1` | Launches OpenCode; if `app.asar` is unpatched and OpenCode is not running, re-applies the hook first. | `-InstallDir <dir>` `-NoRepair` |
 | `scripts\install-shortcut.ps1` | Creates an **OpenCode Tray** shortcut that launches via `launch-hidden.vbs`. | `-Location Desktop\|StartMenu` `-Name` `-InstallDir <dir>` `-OutputFolder <dir>` |
 | `scripts\launch-hidden.vbs` | Console-less launcher used by the shortcut. | — |
+| `scripts\package-release.ps1` | Builds the hook, creates `opencode-tray-v<version>.zip` + `SHA256SUMS.txt`. | `-Version <x.y.z>` `-OutputDir <dir>` |
 | `src\asar\patch.mjs` | Low-level CLI: `apply`, `restore`, `status`. Blocks while OpenCode runs from that install. | `--install-dir <dir>` `--asar <file>` `--hook <file>` `--allow-running` `--json` `--quiet` |
 
 Check the current state (read-only):
@@ -183,6 +205,31 @@ OpenCode's auto-updater replaces `resources\app.asar`, which removes the tray ho
 - **Launch through the repair-aware launcher** — `scripts\launch.ps1`, or the **OpenCode Tray** shortcut from `scripts\install-shortcut.ps1`, detects the unpatched archive and re-applies the hook before starting OpenCode.
 
 Existing shortcuts are never modified.
+
+---
+
+## Releases
+
+Tagged versions are published on the **[Releases](https://github.com/devilpixelofficialS/opencode-tray/releases)** page:
+
+| Asset | What it is |
+|---|---|
+| `opencode-tray-v1.0.0.zip` | Complete package: installer scripts, prebuilt tray hook, asar tooling, sources, assets, docs and tests |
+| `SHA256SUMS.txt` | SHA-256 checksum for verifying the downloaded package |
+
+```powershell
+# Verify a download on Windows PowerShell
+$expected = (Get-Content .\SHA256SUMS.txt) -split '\s+' | Select-Object -First 1
+(Get-FileHash .\opencode-tray-v1.0.0.zip -Algorithm SHA256).Hash.ToLowerInvariant() -eq $expected
+```
+
+Release notes and per-version changes live in [`CHANGELOG.md`](CHANGELOG.md). To build the same package locally:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\package-release.ps1 -Version 1.0.0
+```
+
+The package is written to `assets\exports\`. Pushing a `v*` tag (for example `v1.0.0`) also builds and attaches these assets automatically through [`.github\workflows\release.yml`](.github/workflows/release.yml); [`.github\workflows\ci.yml`](.github/workflows/ci.yml) checks syntax, hook build and packaging on every push.
 
 ---
 
@@ -254,9 +301,11 @@ Quit OpenCode first (or when prompted). The original `app.asar` is restored from
 
 ```text
 opencode-tray/
+├─ .github/workflows/    ci.yml, release.yml
 ├─ assets/
 │  ├─ icons/         OpenCode tray icons (MIT, see assets\ASSETS.md)
 │  ├─ readme/        banner.svg + lifecycle.svg (generated artwork)
+│  ├─ exports/       local release packages (git-ignored)
 │  ├─ ASSETS.md      asset licence manifest
 │  └─ credits.txt
 ├─ scripts/
@@ -265,6 +314,7 @@ opencode-tray/
 │  ├─ install-shortcut.ps1
 │  ├─ launch.ps1
 │  ├─ launch-hidden.vbs
+│  ├─ package-release.ps1
 │  └─ uninstall.ps1
 ├─ src/
 │  ├─ asar/          asar-format.mjs, patch-engine.mjs, patch.mjs
@@ -274,6 +324,7 @@ opencode-tray/
 ├─ dist/             generated hook bundle (git-ignored)
 ├─ .env.example
 ├─ AGENTS.md
+├─ CHANGELOG.md
 ├─ LICENSE
 └─ README.md
 ```
@@ -282,13 +333,13 @@ opencode-tray/
 
 ## Assets & credits
 
-The tray icons in `assets\icons\` are extracted from the installed OpenCode desktop package (`@opencode/desktop` 2.5.1, `package.json` `"license": "MIT"`), author OpenCode — [opencode.ai](https://opencode.ai). The banner and lifecycle artwork in `assets\readme\` are original SVGs generated for this repository.
+The tray icons in `assets\icons\` are extracted from the installed OpenCode desktop package (`@opencode/desktop` 2.5.1, `package.json` `"license": "MIT"`), author OpenCode — [opencode.ai](https://opencode.ai). The banner and lifecycle artwork in `assets\readme\` are original SVGs generated for this repository under the MIT licence.
 
 Full manifest: [`assets\ASSETS.md`](assets/ASSETS.md) · attribution: [`assets\credits.txt`](assets/credits.txt)
 
 ## License
 
-Private / all rights reserved for this project's own code — see [`LICENSE`](LICENSE). Bundled OpenCode icon artwork remains MIT-licensed by its authors (see [`assets\ASSETS.md`](assets/ASSETS.md)).
+[MIT](LICENSE) © [devilpixelofficialS](https://github.com/devilpixelofficialS). Bundled OpenCode icon artwork remains MIT-licensed by its authors (see [`assets\ASSETS.md`](assets/ASSETS.md)). OpenCode is a separate project; this is an unofficial companion utility.
 
 <div align="center">
   <sub>Close the window, not the session.</sub>

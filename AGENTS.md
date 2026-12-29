@@ -77,21 +77,26 @@ injected Electron main-process hook adds the behaviour.
 opencode-tray/
 ├─ AGENTS.md
 ├─ README.md
-├─ LICENSE
+├─ CHANGELOG.md
+├─ LICENSE                MIT (own code + generated artwork); icons MIT
 ├─ .env.example
+├─ .gitattributes
 ├─ .gitignore
+├─ .github/workflows/     ci.yml + release.yml (tag-triggered packages)
 ├─ assets/
 │  ├─ ASSETS.md
 │  ├─ credits.txt
 │  ├─ icons/          OpenCode tray icons (MIT, see ASSETS.md)
-│  └─ readme/         banner.svg + lifecycle.svg (generated README artwork)
+│  ├─ readme/         banner.svg + lifecycle.svg (generated README artwork)
+│  └─ exports/        local release packages (git-ignored)
 ├─ src/
 │  ├─ asar/           asar-format.mjs, patch-engine.mjs, patch.mjs
 │  ├─ hook/           opencode-tray-hook.mjs, build.mjs
 │  └─ styles/         scaffold tokens.css (unused, no UI)
 ├─ dist/              generated hook bundle (ignored by git)
 ├─ scripts/           install.ps1, uninstall.ps1, launch.ps1,
-│                     install-shortcut.ps1, launch-hidden.vbs, common.ps1
+│                     install-shortcut.ps1, package-release.ps1,
+│                     launch-hidden.vbs, common.ps1
 └─ tests/             e2e.ps1
 ```
 
@@ -117,6 +122,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Launc
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\uninstall.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\launch.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install-shortcut.ps1
+
+# Build a release package (zip + SHA256SUMS.txt in assets\exports\)
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\package-release.ps1 -Version 1.0.0
 
 # End-to-end test on a disposable copy (~2 minutes, needs ~900 MB free on C:)
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\e2e.ps1

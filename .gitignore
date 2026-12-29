@@ -61,3 +61,5 @@ test-results/
 assets/exports/*.mp4
 assets/exports/*.mov
 assets/exports/*.zip
+assets/exports/*.txt
+assets/exports/*

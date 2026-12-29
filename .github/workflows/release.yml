@@ -1,0 +1,83 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to publish (e.g. v1.0.0)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Resolve version
+        id: version
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ('${{ github.event_name }}' -eq 'workflow_dispatch') {
+            $tag = '${{ github.event.inputs.tag }}'
+          } else {
+            $tag = '${{ github.ref_name }}'
+          }
+          if ($tag -notmatch '^v(\d+\.\d+\.\d+)$') {
+            throw "Tag '$tag' is not in vMAJOR.MINOR.PATCH form."
+          }
+          $version = $Matches[1]
+          $utf8 = New-Object System.Text.UTF8Encoding($false)
+          [IO.File]::AppendAllText($env:GITHUB_OUTPUT, "tag=$tag`n", $utf8)
+          [IO.File]::AppendAllText($env:GITHUB_OUTPUT, "version=$version`n", $utf8)
+          Write-Host "Releasing $tag (version $version)"
+
+      - name: Package release
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $outDir = Join-Path $env:RUNNER_TEMP 'release-assets'
+          .\scripts\package-release.ps1 -Version '${{ steps.version.outputs.version }}' -OutputDir $outDir
+
+      - name: Publish GitHub release
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+          REPO: ${{ github.repository }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $outDir = Join-Path $env:RUNNER_TEMP 'release-assets'
+          $zip = Join-Path $outDir "opencode-tray-v$env:VERSION.zip"
+          $checksum = Join-Path $outDir 'SHA256SUMS.txt'
+          if (-not (Test-Path -LiteralPath $zip)) { throw "Missing package: $zip" }
+          if (-not (Test-Path -LiteralPath $checksum)) { throw "Missing checksum file: $checksum" }
+
+          $ErrorActionPreference = 'Continue'
+          & gh release view $env:TAG --repo $env:REPO 2>$null | Out-Null
+          $exists = ($LASTEXITCODE -eq 0)
+          $ErrorActionPreference = 'Stop'
+
+          if (-not $exists) {
+            & gh release create $env:TAG --repo $env:REPO --target main --title "OpenCode Tray $env:TAG" --generate-notes
+            if ($LASTEXITCODE -ne 0) { throw "gh release create failed ($LASTEXITCODE)." }
+          }
+          & gh release upload $env:TAG $zip $checksum --repo $env:REPO --clobber
+          if ($LASTEXITCODE -ne 0) { throw "gh release upload failed ($LASTEXITCODE)." }
+
+          Write-Host "Assets published to $env:TAG"
+          & gh release view $env:TAG --repo $env:REPO

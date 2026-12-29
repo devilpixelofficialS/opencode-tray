@@ -20,7 +20,7 @@
   <img alt="Windows 10 / 11" src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=flat-square">
   <img alt="Zero npm dependencies" src="https://img.shields.io/badge/Dependencies-0-brightgreen?style=flat-square">
   <img alt="License: Public (no resale)" src="https://img.shields.io/badge/License-Public%20%28no%20resale%29-ffb84d?style=flat-square">
-  <img alt="Latest release" src="https://img.shields.io/github/v/release/devilpixelofficialS/opencode-tray?style=flat-square&color=ff5c5c">
+  <img alt="Latest release" src="https://img.shields.io/github/v/release/devilpixelofficialS/opencode-tray?style=flat-square">
   <img alt="GitHub stars" src="https://img.shields.io/github/stars/devilpixelofficialS/opencode-tray?style=flat-square&color=ffb84d">
 </div>
 

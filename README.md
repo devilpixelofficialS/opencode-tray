@@ -1,13 +1,5 @@
-# opencode-tray
-
 <div align="center">
-  <img alt="OpenCode Desktop 2.5.1" src="https://img.shields.io/badge/OpenCode%20Desktop-2.5.1-ff5c5c?style=flat-square">
-  <img alt="Electron 44.9.1" src="https://img.shields.io/badge/Electron-44.9.1-47848F?style=flat-square">
-  <img alt="Windows 10 / 11" src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=flat-square">
-  <img alt="Zero npm dependencies" src="https://img.shields.io/badge/Dependencies-0-brightgreen?style=flat-square">
-  <img alt="License: Public (no resale)" src="https://img.shields.io/badge/License-Public%20%28no%20resale%29-ffb84d?style=flat-square">
-  <img alt="Latest release" src="https://img.shields.io/github/v/release/devilpixelofficialS/opencode-tray?style=flat-square">
-  <img alt="GitHub stars" src="https://img.shields.io/github/stars/devilpixelofficialS/opencode-tray?style=flat-square&color=ffb84d">
+  <img src="assets/readme/banner.svg" alt="opencode / tray - Close to the system tray. Not to the void." width="100%">
 </div>
 
 <div align="center">
@@ -17,6 +9,18 @@
   <a href="#scripts">Scripts</a> &nbsp;·&nbsp;
   <a href="#releases">Releases</a> &nbsp;·&nbsp;
   <a href="#uninstall">Uninstall</a>
+</div>
+
+<br>
+
+<div align="center">
+  <img alt="OpenCode Desktop 2.5.1" src="https://img.shields.io/badge/OpenCode%20Desktop-2.5.1-ff5c5c?style=flat-square">
+  <img alt="Electron 44.9.1" src="https://img.shields.io/badge/Electron-44.9.1-47848F?style=flat-square">
+  <img alt="Windows 10 / 11" src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=flat-square">
+  <img alt="Zero npm dependencies" src="https://img.shields.io/badge/Dependencies-0-brightgreen?style=flat-square">
+  <img alt="License: Public (no resale)" src="https://img.shields.io/badge/License-Public%20%28no%20resale%29-ffb84d?style=flat-square">
+  <img alt="Latest release" src="https://img.shields.io/github/v/release/devilpixelofficialS/opencode-tray?style=flat-square">
+  <img alt="GitHub stars" src="https://img.shields.io/github/stars/devilpixelofficialS/opencode-tray?style=flat-square&color=ffb84d">
 </div>
 
 <br>

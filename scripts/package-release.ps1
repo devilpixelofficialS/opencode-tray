@@ -10,8 +10,9 @@ opencode-tray-<Version>/ folder), and writes SHA256SUMS.txt next to the zip.
 
 The package contains only what is needed to install and run OpenCode Tray:
 the installer/lifecycle scripts, prebuilt tray hook, asar tooling, hook
-sources, fallback tray icon, README, LICENSE and CHANGELOG. It does not
-contain git metadata, CI workflows, local exports or other dev-only files.
+sources, fallback tray icon, README banner, README, LICENSE and CHANGELOG. It
+does not contain git metadata, CI workflows, local exports or other dev-only
+files.
 
 .PARAMETER Version
 Release version (semver, without a leading "v"), e.g. 1.0.0.
@@ -95,6 +96,9 @@ try {
 
   # Fallback tray icon used by src/hook/build.mjs
   Copy-ReleaseItem -RelativePath 'assets\icons\opencode-tray-32.png'
+
+  # README banner
+  Copy-ReleaseItem -RelativePath 'assets\readme\banner.svg'
 
   if (Test-Path -LiteralPath $zipPath) { Remove-Item -LiteralPath $zipPath -Force }
   Add-Type -AssemblyName System.IO.Compression

@@ -11,15 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Repository slimmed down to the files required to install, run and package
   OpenCode Tray. Removed agent guides and project skill scaffold, tests, unused
-  scaffold styles, README artwork and extra icon copies; release packaging now
-  ships only the runtime scripts, hook sources, prebuilt hook, fallback icon,
-  README, LICENSE and CHANGELOG.
+  scaffold styles, README lifecycle diagram and extra icon copies; release
+  packaging now ships only the runtime scripts, hook sources, prebuilt hook,
+  fallback icon, README banner, README, LICENSE and CHANGELOG.
 
 ### Removed
 
-- `AGENTS.md`, `.agents/`, `tests/`, `src/styles/`, `assets/readme/`,
-  `assets/ASSETS.md`, `assets/credits.txt`, unused icon copies, `.env.example`
-  and `.gitattributes`.
+- `AGENTS.md`, `.agents/`, `tests/`, `src/styles/`,
+  `assets/readme/lifecycle.svg`, `assets/ASSETS.md`, `assets/credits.txt`,
+  unused icon copies, `.env.example` and `.gitattributes`.
 
 ## [1.0.0] - 2026-12-29
 
